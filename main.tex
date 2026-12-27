@@ -65,27 +65,35 @@
 }
 
 % --- RECETAS CON IMAGEN ADAPTABLE ---
+\newsavebox{\cabeceraOrigenReceta}
 \newsavebox{\cuerpoReceta}
 \newlength{\alturaImagenReceta}
 
-\NewDocumentEnvironment{recetaConImagen}{m m m m m m +b}{%
+\NewDocumentEnvironment{recetaConImagen}{m m m m m m m +b}{%
     \phantomsection
     \addcontentsline{toc}{section}{#1}%
     \begin{receta}[height fill]{#1}{#2}{#3}%
     \label{#4}%
-    % Medimos primero el texto a su ancho definitivo.
+    % Reservamos el espacio del origen antes de ajustar la foto.
+    \setbox\cabeceraOrigenReceta=\vbox{%
+        \hsize=\linewidth
+        \origenReceta{#7}%
+    }%
     \setbox\cuerpoReceta=\vbox{%
         \hsize=\linewidth
         \linewidth=\hsize
-        #7%
+        #8%
     }%
     \setlength{\alturaImagenReceta}{%
-        \dimexpr\tcbtextheight-\ht\cuerpoReceta-\dp\cuerpoReceta\relax
+        \dimexpr\tcbtextheight-\ht\cabeceraOrigenReceta-\dp\cabeceraOrigenReceta
+        -\ht\cuerpoReceta-\dp\cuerpoReceta\relax
     }%
     \ifdim\alturaImagenReceta<3cm
         \setlength{\alturaImagenReceta}{3cm}%
     \fi
     % La foto crece dentro del hueco calculado, siempre completa y proporcionada.
+    \box\cabeceraOrigenReceta
+    \nointerlineskip
     \vbox to \alturaImagenReceta{%
         \vfil
         \hbox to \linewidth{%
